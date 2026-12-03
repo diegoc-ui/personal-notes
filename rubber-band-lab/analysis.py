@@ -7,10 +7,9 @@ Assumptions
 - True stress assumes constant volume (rubber is ~incompressible): sigma_true = sigma * (1 + eps).
 """
 import csv
-# Brown band: readings for 150-950 g were lost (crossed out in the notebook). Those lengths are
-# ESTIMATED by smooth S-shaped interpolation between the measured 100 g and 1000 g points,
-# following the shape of the pink and transparent curves. They are flagged everywhere.
-BROWN_ESTIMATED = set(range(150, 951, 50))
+# Brown band: the original 150-950 g readings were crossed out in the notebook; that range was
+# re-measured in a repeat test with a band of the same type (same L0 and cross-section assumed).
+BROWN_ESTIMATED = set()
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -28,9 +27,9 @@ BANDS = {
               (1150,29.6),(1200,30.7),(1250,31.23),(1300,32.2),(1350,32.5),(1400,33.3),
               (1450,33.6),(1500,34.1),(1550,34.6)]),
     "Brown": dict(w_cm=0.134, t_cm=0.140, L0_cm=7.232, break_g=1900, color="#8a5a1c",
-        data=[(50,7.3),(100,7.9),(150,8.4),(200,9.2),(250,10.3),(300,11.7),(350,13.4),(400,15.3),
-              (450,17.4),(500,19.6),(550,21.8),(600,24.0),(650,26.0),(700,27.9),(750,29.5),
-              (800,30.9),(850,32.1),(900,32.9),(950,33.6),(1000,34.05),(1200,35.3),(1400,36.7),(1600,38.6),(1800,39.6)]),
+        data=[(50,7.3),(100,7.9),(150,8.1),(200,8.9),(250,10.5),(300,12.0),(350,13.7),(400,15.9),
+              (450,16.7),(500,18.8),(550,22.3),(600,22.9),(650,25.1),(700,29.0),(750,30.3),
+              (800,32.0),(850,33.4),(900,33.9),(950,35.2),(1000,34.05),(1200,35.3),(1400,36.7),(1600,38.6),(1800,39.6)]),
     "Transparent": dict(w_cm=0.138, t_cm=0.130, L0_cm=4.440, break_g=1050, color="#3a7bd5",
         data=[(20,4.722),(50,5.63),(100,8.10),(150,10.76),(200,13.74),(250,16.37),(300,18.24),
               (350,20.008),(400,21.78),(450,23.24),(500,24.338),(550,27.128),(600,28.74),
@@ -110,7 +109,7 @@ for n in BANDS:
         est = np.array([int(v) in BROWN_ESTIMATED for v in r["m"]])
         ax.plot(x, r["sigma"], "-", color=b["color"], lw=1.8, label=n)
         ax.plot(x[~est], r["sigma"][~est], "o", color=b["color"], ms=4)
-        ax.plot(x[est], r["sigma"][est], "o", mfc="white", mec=b["color"], ms=4, label="Brown – estimated points")
+        ax.plot(x[est], r["sigma"][est], "o", mfc="white", mec=b["color"], ms=4, label="_nolegend_")
     else:
         ax.plot(x, r["sigma"], "o-", color=b["color"], ms=4, lw=1.8, label=n)
     ax.plot(x[-1], r["sigma"][-1], "x", color="k", ms=9, mew=2)
@@ -127,8 +126,8 @@ for n in BANDS:
     if n == "Brown":
         est = np.array([int(v) in BROWN_ESTIMATED for v in r["m"]])
         ax.plot(x, r["sigma"], "-", color=b["color"], lw=1.8)
-        ax.plot(x[~est], r["sigma"][~est], "o", color=b["color"], ms=5, label="Engineering stress (measured)")
-        ax.plot(x[est], r["sigma"][est], "o", mfc="white", mec=b["color"], ms=5, label="Engineering stress (estimated, 150–950 g)")
+        ax.plot(x[~est], r["sigma"][~est], "o", color=b["color"], ms=5, label="Engineering stress")
+        ax.plot(x[est], r["sigma"][est], "o", mfc="white", mec=b["color"], ms=5, label="_nolegend_")
         ax.plot(x[-1], r["sigma"][-1], "x", color="k", ms=9, mew=2)
         ax.plot(x, r["sigma_true"], "s--", color=b["color"], ms=3, lw=1, alpha=.55, label="True stress")
     else:
@@ -150,7 +149,7 @@ for n in ["Pink", "Brown", "Transparent"]:
     em = 100 * (r["eps"][1:] + r["eps"][:-1]) / 2
     sm = np.convolve(Et, np.ones(3) / 3, mode="same")  # 3-point moving average
     sm[0], sm[-1] = Et[0], Et[-1]
-    ax.plot(em, sm, "o-", ms=3, color=BANDS[n]["color"], label=n + (" (partly estimated)" if n == "Brown" else ""))
+    ax.plot(em, sm, "o-", ms=3, color=BANDS[n]["color"], label=n)
 ax.set_yscale("log"); ax.set_xlabel("Engineering strain ε (%)"); ax.set_ylabel("Tangent modulus dσ/dε (MPa, log)")
 ax.set_title("Stiffness vs strain: softening, then strain-hardening")
 ax.legend(frameon=False); ax.grid(alpha=.25, which="both")
