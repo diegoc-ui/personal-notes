@@ -72,8 +72,8 @@ for i, t in enumerate([
     "The load was increased in 50 g steps (larger steps for part of the brown band) and L recorded each time.",
     "Loading continued until the band broke; the mass at fracture was recorded."], 1):
     doc.add_paragraph(t, style="List Number")
-fig("photos/setup_1.jpg", "Figure 1. Measuring the length of the loaded band with the measuring tape.", 8)
-fig("photos/caliper_cross_section.jpg", "Figure 2. Measuring the band cross-section with the vernier caliper.", 8)
+fig("photos/p04.jpg", "Figure 1. Measuring the length of the loaded band with the measuring tape.", 8)
+fig("photos/p07.jpg", "Figure 2. Measuring the band cross-section with the vernier caliper.", 8)
 
 doc.add_heading("5. Raw data", 1)
 table(["Band", "Width (cm)", "Thickness (cm)", "L₀ (cm)", "Load-bearing area A₀ = 2·w·t (mm²)", "Breaking mass (g)"],
@@ -143,7 +143,7 @@ P("At low loads the bands returned to their original length when unloaded, as ex
   "clear yield point like in metals: rubber does not yield plastically, it stays (mostly) elastic until it ruptures. "
   "The broken pieces (Figure 8) recovered almost their original length and kept the curved shape of the loop, with little "
   "permanent set. Rubber also shows hysteresis (energy lost as heat when loading/unloading), which we did not measure.")
-fig("photos/broken_bands.jpg", "Figure 8. The three bands after fracture.", 7)
+fig("photos/p10.jpg", "Figure 8. The three bands after fracture.", 7)
 P("Comparison with typical values.", bold=True)
 P("Commercial rubber bands typically have an initial modulus of about 1–3 MPa, elongation at break of 500–800 % and "
   "engineering tensile strength of a few MPa (true stress at break of tens of MPa). Our values (E₀ ≈ 0.8–2.5 MPa, "
@@ -175,8 +175,34 @@ bullets([
     "bands, seals, tires, shock absorbers and flexible connectors.",
 ])
 
+
 doc.add_page_break()
-doc.add_heading("Appendix – Video script (≈ 2:45)", 1)
+doc.add_heading("Appendix A – Photographic evidence", 1)
+PHOTOS = [
+    ("p03.jpg", "A1. Brown band before testing."),
+    ("p07.jpg", "A2. Measuring the cross-section with the vernier caliper."),
+    ("p04.jpg", "A3. Measuring the loaded length with the measuring tape."),
+    ("p05.jpg", "A4. Loading the band with combined masses."),
+    ("p08.jpg", "A5. Band looped over the horizontal rod of the stand."),
+    ("p09.jpg", "A6. Checking the hanging band with the caliper."),
+    ("p01.jpg", "A7. Pink band after fracture."),
+    ("p06.jpg", "A8. Pink band after fracture (laid as a loop)."),
+    ("p02.jpg", "A9. Brown band after fracture."),
+    ("p10.jpg", "A10. The three bands after fracture."),
+    ("p11.jpg", "A11. Notebook – pink band data."),
+    ("p12.jpg", "A12. Notebook – brown band data (first run)."),
+    ("p13.jpg", "A13. Notebook – transparent band data."),
+]
+grid = doc.add_table(rows=0, cols=2); grid.alignment = WD_TABLE_ALIGNMENT.CENTER
+for k in range(0, len(PHOTOS), 2):
+    cells = grid.add_row().cells
+    for c, (f, cap) in zip(cells, PHOTOS[k:k+2]):
+        p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.add_run().add_picture("photos/" + f, height=Cm(9))
+        q = c.add_paragraph(); q.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = q.add_run(cap); r.italic = True; r.font.size = Pt(9)
+doc.add_page_break()
+doc.add_heading("Appendix B – Video script (≈ 2:45)", 1)
 for t, txt in [
     ("0:00–0:20  Intro", "Show the three bands. \"In this experiment we measured the stress–strain behavior of three "
      "rubber bands: pink, brown and transparent, by hanging weights until they broke.\""),
