@@ -202,24 +202,13 @@ for k in range(0, len(PHOTOS), 2):
         q = c.add_paragraph(); q.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = q.add_run(cap); r.italic = True; r.font.size = Pt(9)
 doc.add_page_break()
-doc.add_heading("Appendix B – Video script (≈ 2:45)", 1)
-for t, txt in [
-    ("0:00–0:20  Intro", "Show the three bands. \"In this experiment we measured the stress–strain behavior of three "
-     "rubber bands: pink, brown and transparent, by hanging weights until they broke.\""),
-    ("0:20–0:50  Setup and measurements", "Show the caliper on the band and the stand. \"First we measured the width and "
-     "thickness with a vernier caliper and the initial length L₀. The band hangs as a loop, so two strands carry the load.\""),
-    ("0:50–1:20  Loading", "Clip of adding weights and reading the tape. \"We added 50 g at a time and measured the new "
-     "length each time, until the band broke.\" Show a fracture clip and the broken pieces."),
-    ("1:20–1:45  Calculations", "Show the formulas on screen. \"Stress is force over original area, σ = mg/A₀; strain is "
-     "ΔL/L₀. For example, the pink band at 1 kg had 1.84 MPa and 409 % strain.\""),
-    ("1:45–2:30  Curve and highlights", "Show Figure 3. \"The curves are not straight lines: they are S-shaped. At first "
-     "the rubber is stiff, then it stretches very easily as the chains uncoil, and at the end it becomes much stiffer as "
-     "the chains align, until it breaks. The transparent band stretched almost 700 %, the pink one 570 %, and the brown "
-     "one was the strongest at about 5 MPa.\""),
-    ("2:30–2:50  Comments on the material", "\"Rubber is an elastomer: very low stiffness, huge reversible deformation and "
-     "no yield point like metals. That is why it is used for seals, tires and shock absorption. Thanks!\""),
-]:
-    p = doc.add_paragraph(); r = p.add_run(t + ": "); r.bold = True; p.add_run(txt)
+doc.add_heading("Appendix B – Video script (≈ 2:40)", 1)
+import re
+for line in open("video/script.md"):
+    m = re.match(r"\| (\d:\d\d) \| ([^|]+) \| (.+) \|", line)
+    if m and m.group(1)[0].isdigit():
+        p = doc.add_paragraph(); r = p.add_run(f"{m.group(1)}  {m.group(2).strip()}: "); r.bold = True
+        p.add_run(m.group(3).strip().strip('"'))
 
 doc.save("Rubber_Band_Stress_Strain_Report.docx")
 print("ok")
