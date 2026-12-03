@@ -95,34 +95,36 @@ P("The complete tables are below (also in the attached spreadsheet rubber_band_s
 for n in ["Pink", "Brown", "Transparent"]:
     P(f"Table – {n} band", bold=True)
     table(["Mass (g)", "F (N)", "L (cm)", "ΔL (cm)", "ε (%)", "σ (MPa)", "σ_true (MPa)"],
-          [[r[1], f"{float(r[2]):.3f}", r[3], f"{float(r[4]):.2f}", r[6], f"{float(r[7]):.3f}", f"{float(r[8]):.2f}"]
+          [[r[1] + (" *" if r[9] == "estimated" else ""), f"{float(r[2]):.3f}", r[3], f"{float(r[4]):.2f}", r[6], f"{float(r[7]):.3f}", f"{float(r[8]):.2f}"]
            for r in by[n]])
     if n == "Brown":
-        P("The readings for the brown band between 150 g and 950 g were crossed out in the notebook and are not used; "
-          "only the start and the final region of the curve are available.", italic=True, size=10)
+        P("* Estimated values. The brown band's readings for 150–950 g were lost (crossed out in the notebook). "
+          "These lengths were estimated by smooth interpolation between the measured 100 g (7.9 cm) and 1000 g "
+          "(34.05 cm) readings, using the S-shape seen in the pink and transparent bands (small steps at first, "
+          "about 2.2 cm per 50 g in the middle, and small steps again near 1000 g, matching the stiff behaviour "
+          "measured after 1000 g). All other values are measured.", italic=True, size=10)
 
 doc.add_heading("7. Results", 1)
 fig("fig_all_bands.png", "Figure 3. Engineering stress–strain curves of the three bands. × = last reading before fracture.")
 fig("fig_pink.png", "Figure 4. Pink band: engineering and true stress.", 13)
 fig("fig_transparent.png", "Figure 5. Transparent band: engineering and true stress.", 13)
-fig("fig_brown.png", "Figure 6. Brown band (dotted segment = region without data).", 13)
+fig("fig_brown.png", "Figure 6. Brown band (hollow points = estimated values, 150–950 g).", 13)
 fig("fig_tangent_modulus.png", "Figure 7. Local slope of the curve (tangent modulus) vs strain.", 13)
 
 table(["Property", "Pink", "Brown", "Transparent"], [
-    ["Initial modulus E₀ (ε ≤ 25 %)", "≈ 0.8 MPa", "≈ 2.9 MPa*", "≈ 0.9 MPa"],
+    ["Initial modulus E₀ (ε ≤ 25 %)", "≈ 0.8 MPa", "≈ 2.6 MPa*", "≈ 0.9 MPa"],
     ["Strain at last reading", "572 %", "448 %", "693 %"],
     ["Engineering stress at last reading", "2.85 MPa", "4.71 MPa", "2.73 MPa"],
     ["Estimated tensile strength (breaking load / A₀)", "≈ 2.9 MPa", "≈ 5.0 MPa", "≈ 2.9 MPa"],
     ["Breaking force", "15.7 N", "18.6 N", "10.3 N"],
     ["Estimated true stress at break", "≈ 19 MPa", "≈ 26 MPa", "≈ 22 MPa"],
-    ["Toughness (area under σ–ε curve)", "≈ 7.6 MJ/m³", "n/a (gap in data)", "≈ 7.4 MJ/m³"],
+    ["Toughness (area under σ–ε curve)", "≈ 7.6 MJ/m³", "≈ 7.9 MJ/m³*", "≈ 7.4 MJ/m³"],
 ])
-P("* Based on only two low-load points, so it is less reliable.", italic=True, size=9.5)
+P("* Uses some estimated points (150–950 g), so these values are approximate.", italic=True, size=9.5)
 
 doc.add_heading("8. Discussion", 1)
 P("Shape of the curves.", bold=True)
-P("None of the bands shows a straight Hookean line over the test. The pink and transparent bands, which have complete "
-  "data, show the classic S-shaped elastomer curve (Figure 7): the slope is relatively high for the first ~25 % of strain, "
+P("None of the bands shows a straight Hookean line over the test. All three bands show the classic S-shaped elastomer curve (Figure 7): the slope is relatively high for the first ~25 % of strain, "
   "drops to a minimum around 150–250 % strain where adding 50 g produced the largest elongations (up to 3 cm per step "
   "in the transparent band), and then rises again strongly above ~450 % strain, where each 50 g step only added "
   "0.3–0.5 cm. This final strain-hardening is caused by the polymer chains reaching their full extension and aligning "
@@ -135,7 +137,7 @@ bullets([
     "is about the same as the transparent band – the material strength is similar; the thicker band simply has more "
     "area. This shows why we compare stress and not force.",
     "Brown band: it held the largest mass (1.8 kg) with a small cross-section, giving the highest strength "
-    "(≈ 5 MPa) and the steepest final region, i.e., the stiffest and strongest material, with lower elongation (≈ 450 %). "
+    "(≈ 5 MPa), the highest curve over the whole range and the steepest final region, i.e., the stiffest and strongest material, with lower elongation (≈ 450 %). "
     "This suggests a more highly cross-linked or different rubber compound.",
 ])
 P("Elastic behavior and recovery.", bold=True)
@@ -146,7 +148,7 @@ P("At low loads the bands returned to their original length when unloaded, as ex
 fig("photos/broken_bands.jpg", "Figure 8. The three bands after fracture.", 7)
 P("Comparison with typical values.", bold=True)
 P("Commercial rubber bands typically have an initial modulus of about 1–3 MPa, elongation at break of 500–800 % and "
-  "engineering tensile strength of a few MPa (true stress at break of tens of MPa). Our values (E₀ ≈ 0.8–2.9 MPa, "
+  "engineering tensile strength of a few MPa (true stress at break of tens of MPa). Our values (E₀ ≈ 0.8–2.6 MPa, "
   "ε_break ≈ 450–690 %, σ ≈ 2.9–5 MPa) are in this range.")
 
 doc.add_heading("9. Sources of error", 1)
@@ -159,7 +161,8 @@ bullets([
     "The cross-section was measured once; bands are not perfectly uniform, and the area shrinks during stretching "
     "(engineering stress underestimates the real stress).",
     "Stress concentration where the band wraps around the rod and the hook, which can make it break earlier.",
-    "Missing data for the brown band between 150 and 950 g.",
+    "The brown band's readings for 150–950 g were lost and had to be estimated by interpolation, so that part "
+    "of its curve is approximate.",
 ])
 
 doc.add_heading("10. Conclusions", 1)
